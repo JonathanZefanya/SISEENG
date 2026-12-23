@@ -29,23 +29,34 @@ class HomeController extends Controller
         $eventModel = new Event();
         $preacherModel = new PreacherSchedule();
         
-        // Ambil pengkhotbah untuk minggu ini (hari Minggu terdekat)
         $nextSunday = $this->getNextSunday();
-        $preachersThisWeek = $preacherModel->getByDate($nextSunday);
-        
-        // Konversi ke array dengan key service_time untuk lookup mudah
-        $preachersByTime = [];
-        foreach ($preachersThisWeek as $p) {
-            $timeKey = $p['service_time'];
-            $preachersByTime[$timeKey] = $p;
+        $activeSchedules = $scheduleModel->getActiveSchedules();
+
+        // Jadwal ibadah minggu ini (hari ini s/d Minggu terdekat) mengikuti jadwal pengkhotbah,
+        // agar ibadah pengganti (mis. Ibadah Raya Natal) tampil menggantikan jadwal rutin
+        $weekServices = $preacherModel->getBetween(date('Y-m-d'), $nextSunday);
+
+        if ($weekServices) {
+            $schedules = $this->mapWeekServices($weekServices, $activeSchedules);
+        } else {
+            // Jadwal pengkhotbah minggu ini belum diisi: pakai jadwal rutin yang aktif
+            $preachersByTime = [];
+            foreach ($preacherModel->getByDate($nextSunday) as $p) {
+                $preachersByTime[$p['service_time']] = $p;
+            }
+
+            $schedules = [];
+            foreach ($activeSchedules as $s) {
+                $s['preacher_name'] = $preachersByTime[$s['start_time']]['preacher_name'] ?? null;
+                $schedules[] = $s;
+            }
         }
-        
+
         $this->view('public/home', [
             'title' => 'Selamat Datang - ' . APP_NAME,
-            'schedules' => $scheduleModel->getActiveSchedules(),
+            'schedules' => $schedules,
             'articles' => $articleModel->getPublished(3),
             'events' => $eventModel->getUpcoming(3),
-            'preachersByTime' => $preachersByTime,
             'nextSunday' => $nextSunday,
             // Kosong jika link YouTube belum diisi di Pengaturan -> section disembunyikan
             'videos' => YouTubeFeed::latest(setting('site_youtube'), 5),
@@ -53,6 +64,36 @@ class HomeController extends Controller
         ]);
     }
     
+    /**
+     * Ubah jadwal pengkhotbah menjadi format jadwal ibadah untuk homepage.
+     * Jam selesai & lokasi diambil dari jadwal rutin dengan hari & jam mulai yang sama.
+     */
+    private function mapWeekServices(array $weekServices, array $activeSchedules): array
+    {
+        $routine = [];
+        foreach ($activeSchedules as $s) {
+            $routine[$s['day_of_week'] . '|' . $s['start_time']] = $s;
+        }
+
+        $schedules = [];
+        foreach ($weekServices as $ws) {
+            $dayName = getDayName((int) date('w', strtotime($ws['schedule_date'])));
+            $match = $routine[$dayName . '|' . $ws['service_time']] ?? null;
+
+            $schedules[] = [
+                'title' => $ws['service_name'],
+                'day_of_week' => $dayName,
+                'start_time' => $ws['service_time'],
+                'end_time' => $match['end_time'] ?? null,
+                'location' => $match['location'] ?? null,
+                'date' => $ws['schedule_date'],
+                'preacher_name' => $ws['preacher_name'],
+            ];
+        }
+
+        return $schedules;
+    }
+
     /**
      * Get next Sunday date (including today if it's Sunday)
      */

@@ -68,6 +68,22 @@ class PreacherSchedule extends Model
     }
     
     /**
+     * Ambil jadwal dalam rentang tanggal (inklusif)
+     *
+     * @param string $startDate Format Y-m-d
+     * @param string $endDate Format Y-m-d
+     * @return array
+     */
+    public function getBetween(string $startDate, string $endDate): array
+    {
+        $sql = "SELECT * FROM {$this->table}
+                WHERE schedule_date BETWEEN :start AND :end
+                ORDER BY schedule_date ASC, service_time ASC";
+
+        return Database::fetchAll($sql, ['start' => $startDate, 'end' => $endDate]);
+    }
+
+    /**
      * Ambil jadwal yang akan datang (dari hari ini)
      * 
      * @param int $limit

@@ -1,9 +1,7 @@
 <?php
-$preachersByTime = $preachersByTime ?? [];
 $hour = (int) date('G');
 $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam'));
 $firstService = $schedules[0] ?? null;
-$firstPreacher = $firstService ? ($preachersByTime[$firstService['start_time']] ?? null) : null;
 $heroVideo = setting('hero_video');
 ?>
 
@@ -48,11 +46,11 @@ $heroVideo = setting('hero_video');
             <div class="next-service">
                 <div class="ns-icon"><i class="bi bi-bell-fill"></i></div>
                 <div class="flex-grow-1">
-                    <div class="ns-label">Ibadah <?= !empty($nextSunday) ? 'Minggu, ' . formatDateIndo($nextSunday) : 'terdekat' ?></div>
+                    <div class="ns-label">Ibadah <?= !empty($firstService['date']) ? formatDateIndo($firstService['date'], true) : (!empty($nextSunday) ? 'Minggu, ' . formatDateIndo($nextSunday) : 'terdekat') ?></div>
                     <div class="ns-title"><?= e($firstService['title']) ?> · <?= date('H:i', strtotime($firstService['start_time'])) ?> WIB</div>
                     <div class="ns-meta">
                         <i class="bi bi-person-fill me-1"></i>
-                        <?= $firstPreacher && $firstPreacher['preacher_name'] ? e($firstPreacher['preacher_name']) : 'Pengkhotbah belum ditentukan' ?>
+                        <?= !empty($firstService['preacher_name']) ? e($firstService['preacher_name']) : 'Pengkhotbah belum ditentukan' ?>
                     </div>
                 </div>
                 <a href="#jadwal" class="btn btn-warning btn-sm">Lihat Jadwal</a>
@@ -108,9 +106,7 @@ $heroVideo = setting('hero_video');
             <div class="alert alert-info mb-0"><i class="bi bi-info-circle me-2"></i>Jadwal ibadah belum tersedia.</div>
         <?php else: ?>
             <div class="row g-3">
-                <?php foreach ($schedules as $schedule):
-                    $preacher = $preachersByTime[$schedule['start_time']] ?? null;
-                    ?>
+                <?php foreach ($schedules as $schedule): ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="service-card">
                             <div class="sc-time">
@@ -129,8 +125,8 @@ $heroVideo = setting('hero_video');
                                     <?php endif; ?>
                                 </div>
                                 <div class="sc-preacher">
-                                    <?php if ($preacher && $preacher['preacher_name']): ?>
-                                        <i class="bi bi-person-check-fill text-primary me-1"></i><?= e($preacher['preacher_name']) ?>
+                                    <?php if (!empty($schedule['preacher_name'])): ?>
+                                        <i class="bi bi-person-check-fill text-primary me-1"></i><?= e($schedule['preacher_name']) ?>
                                     <?php else: ?>
                                         <span class="text-muted fw-normal fst-italic"><i class="bi bi-person me-1"></i>Belum ditentukan</span>
                                     <?php endif; ?>
