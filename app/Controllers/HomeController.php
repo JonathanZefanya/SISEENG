@@ -133,7 +133,7 @@ class HomeController extends Controller
         if ($month < 1 || $month > 12) {
             $month = (int) date('n');
         }
-        if ($year < 2020 || $year > 2030) {
+        if ($year < 2020 || $year > (int) date('Y') + 10) {
             $year = (int) date('Y');
         }
         

@@ -202,7 +202,7 @@
                         <div class="col-6">
                             <label class="form-label fw-semibold">Tahun</label>
                             <select name="year" class="form-select" required>
-                                <?php for ($y = date('Y'); $y <= date('Y') + 2; $y++): ?>
+                                <?php for ($y = date('Y'); $y <= date('Y') + 10; $y++): ?>
                                 <option value="<?= $y ?>"><?= $y ?></option>
                                 <?php endfor; ?>
                             </select>

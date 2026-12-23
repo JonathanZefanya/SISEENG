@@ -2,7 +2,7 @@
 use App\Models\Event;
 
 $timeIcons = ['mendatang' => 'calendar-plus', 'bulan-ini' => 'calendar-month', 'selesai' => 'calendar-check'];
-$pageUrl = fn(int $page) => url('kegiatan?' . http_build_query(array_filter(['waktu' => $when, 'page' => $page > 1 ? $page : null])));
+$pageUrl = fn(int $page) => url('kegiatan?' . http_build_query(array_filter(['waktu' => $when ?: 'semua', 'page' => $page > 1 ? $page : null])));
 ?>
 <section class="page-hero">
     <div class="container">
@@ -15,7 +15,7 @@ $pageUrl = fn(int $page) => url('kegiatan?' . http_build_query(array_filter(['wa
 <section class="filter-bar">
     <div class="container">
         <nav class="filter-scroll" aria-label="Filter waktu kegiatan">
-            <a href="<?= url('kegiatan') ?>" class="filter-chip <?= $when === '' ? 'active' : '' ?>" <?= $when === '' ? 'aria-current="page"' : '' ?>>
+            <a href="<?= url('kegiatan?waktu=semua') ?>" class="filter-chip <?= $when === '' ? 'active' : '' ?>" <?= $when === '' ? 'aria-current="page"' : '' ?>>
                 <i class="bi bi-grid"></i>Semua <span class="count"><?= (int) ($timeCounts['semua'] ?? 0) ?></span>
             </a>
             <?php foreach (Event::TIME_FILTERS as $key => [$label]): ?>
@@ -45,7 +45,7 @@ $pageUrl = fn(int $page) => url('kegiatan?' . http_build_query(array_filter(['wa
                     <h2 class="h4">Belum ada kegiatan yang dijadwalkan</h2>
                     <p class="text-muted">Silakan kembali lagi nanti untuk melihat kegiatan terbaru.</p>
                 <?php endif; ?>
-                <a href="<?= $when ? url('kegiatan') : url('/') ?>" class="btn btn-primary mt-2">
+                <a href="<?= $when ? url('kegiatan?waktu=semua') : url('/') ?>" class="btn btn-primary mt-2">
                     <i class="bi bi-<?= $when ? 'grid' : 'house' ?> me-2"></i><?= $when ? 'Lihat semua kegiatan' : 'Kembali ke Beranda' ?>
                 </a>
             </div>

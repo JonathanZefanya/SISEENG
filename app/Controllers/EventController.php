@@ -27,9 +27,12 @@ class EventController extends Controller
     public function index(): void
     {
         $page = (int) ($this->get('page') ?? 1);
-        $when = (string) $this->get('waktu', '');
-        if (!isset(Event::TIME_FILTERS[$when])) {
+        // Default tampilkan kegiatan yang akan datang; 'semua' = tanpa filter waktu
+        $when = (string) $this->get('waktu', 'mendatang');
+        if ($when === 'semua') {
             $when = '';
+        } elseif (!isset(Event::TIME_FILTERS[$when])) {
+            $when = 'mendatang';
         }
         $events = $this->eventModel->getPublished($page, ITEMS_PER_PAGE, $when);
 
